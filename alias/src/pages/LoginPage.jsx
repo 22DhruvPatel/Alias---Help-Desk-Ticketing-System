@@ -21,8 +21,8 @@ function LoginPage() {
         setLoading(true);
 
         // Sign in credentials
-        const email = e.target.email.value;
-        const password = e.target.password.value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
 
         // Sign in with Supabase
         const { error } = await supabase.auth.signInWithPassword({
