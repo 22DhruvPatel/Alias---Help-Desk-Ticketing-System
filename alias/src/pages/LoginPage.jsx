@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import  { supabase } from "../lib/supabaseclient";
+import { getCurrentProfile } from "../lib/roles";
 
 /**
  * Login page for signing in to Alias.
@@ -36,9 +37,15 @@ function LoginPage() {
             return;
         }
 
+        const { profile, error: profileError } = await getCurrentProfile();
         setLoading(false);
 
-        navigate("/");
+        if (profileError || !profile) {
+            setError(profileError?.message || "Signed in, but your Alias role profile could not be created. Please contact an administrator.");
+            return;
+        }
+
+        navigate(profile.role === "Agent" ? "/agent" : "/tickets");
     }
 
     return (

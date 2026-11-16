@@ -13,6 +13,13 @@ import { MemoryRouter } from "react-router-dom";
 import LoginPage from "./LoginPage";
 import { supabase } from "../lib/supabaseclient";
 
+vi.mock("../lib/roles", () => ({
+    getCurrentProfile: vi.fn().mockResolvedValue({
+        profile: { user_id: "profile-123", role: "Requester" },
+        error: null,
+    }),
+}));
+
 vi.mock("../lib/supabaseclient", () => ({
     supabase: {
         auth: {

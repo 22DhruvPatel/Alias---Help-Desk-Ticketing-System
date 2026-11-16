@@ -1,4 +1,38 @@
-# React + Vite
+# Alias Help Desk Ticketing System
+
+Alias is a React/Vite capstone prototype for managing internal IT support tickets.
+
+## Demonstrate it locally
+
+```powershell
+npm run dev
+```
+
+Open the local URL Vite prints, then choose **View Demo Dashboard** on the home page. The ticket demo is stored in browser storage, so a Supabase database is not required for the classroom walkthrough.
+
+To enable Sign In, Registration, and Profile, copy `.env.example` to `.env.local` and provide your Supabase project URL and publishable key. Do not commit `.env.local`.
+
+Before using signed-in ticket workflows, run `supabase/schema.sql` in **Supabase Dashboard > SQL Editor**. It creates dedicated `alias_tickets` and `alias_ticket_comments` tables, avoiding conflicts with any existing `tickets` table, and adds role-based Row Level Security policies. Assign each profile's `system_role` to `Requester`, `Agent`, or `Administrator`.
+
+## Demonstration features
+
+- Create a validated ticket with category, priority, and detailed description.
+- Search title/description and filter by status or priority.
+- Assign a ticket, change its status, and add comments.
+- View 15 tickets per page; reset demo data at any time.
+
+## Verify
+
+```powershell
+npm test -- --run
+npm run build
+```
+
+If test startup says a native binding is missing, remove only `node_modules`, run `npm install`, and then rerun the commands. Do not delete `package-lock.json`.
+
+See `PROJECT_STATUS_REPORT.md` for completed work, limitations, and next steps.
+
+---
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 

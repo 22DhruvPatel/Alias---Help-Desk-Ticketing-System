@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isValidPassword } from "./passwordValidation";
+import { isValidPassword } from "./PasswordValidation";
 
 describe("Password Validation", () => {
 
