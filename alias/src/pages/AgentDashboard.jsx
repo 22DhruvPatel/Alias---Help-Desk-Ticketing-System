@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabaseclient";
 import { getCurrentProfile } from "../lib/roles";
 import { STATUSES } from "../utils/ticketValidation.js";
+import { safeErrorMessage } from "../utils/errorHandling.js";
 
 function AgentDashboard() {
   const navigate = useNavigate();
@@ -10,16 +11,16 @@ function AgentDashboard() {
   const [view, setView] = useState("mine"); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
   const load = async () => {
     setLoading(true); const current = await getCurrentProfile();
-    if (current.error || !current.profile) { setError(current.error?.message || "Please sign in again."); setLoading(false); return; }
+    if (current.error || !current.profile) { setError(safeErrorMessage("Loading agent profile", current.error)); setLoading(false); return; }
     if (current.profile.role !== "Agent") { navigate("/tickets", { replace: true }); return; }
     setProfile(current.profile);
     const { data, error: ticketError } = await supabase.from("alias_tickets").select("*").order("created_at", { ascending: false });
-    setTickets(data || []); setError(ticketError?.message || ""); setLoading(false);
+    setTickets(data || []); setError(ticketError ? safeErrorMessage("Loading agent queue", ticketError) : ""); setLoading(false);
   };
   useEffect(() => { load(); }, []);
   const update = async (ticketId, changes) => {
     const { data, error: updateError } = await supabase.from("alias_tickets").update(changes).eq("ticket_id", ticketId).select().single();
-    if (updateError) return setError(updateError.message);
+    if (updateError) return setError(safeErrorMessage("Updating ticket", updateError));
     setTickets((current) => current.map((ticket) => ticket.ticket_id === ticketId ? data : ticket));
   };
   const mine = useMemo(() => tickets.filter((ticket) => ticket.assigned_agent_id === profile?.auth_user_id), [tickets, profile]);

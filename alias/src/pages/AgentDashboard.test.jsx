@@ -9,6 +9,7 @@ const from = vi.fn();
 vi.mock("../lib/roles", () => ({ getCurrentProfile: (...args) => getCurrentProfile(...args) }));
 vi.mock("../lib/supabaseclient", () => ({ supabase: { from: (...args) => from(...args) } }));
 vi.mock("../utils/ticketValidation.js", () => ({ STATUSES: ["Open", "In Progress", "Pending User Response", "Resolved"] }));
+vi.mock("../utils/errorHandling.js", () => ({ safeErrorMessage: () => "Something went wrong. Please try again." }));
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 

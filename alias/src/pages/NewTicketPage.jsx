@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CATEGORIES, PRIORITIES, validateTicket } from "../utils/ticketValidation.js";
 import { supabase } from "../lib/supabaseclient";
 import { getCurrentProfile } from "../lib/roles";
+import { safeErrorMessage } from "../utils/errorHandling.js";
 
 function NewTicketPage() {
   const navigate = useNavigate();
@@ -13,10 +14,10 @@ function NewTicketPage() {
     event.preventDefault(); const nextErrors = validateTicket(form); setErrors(nextErrors); setSubmitError("");
     if (Object.keys(nextErrors).length) return;
     const { profile, error } = await getCurrentProfile();
-    if (error || !profile) return setSubmitError(error?.message || "Please sign in again.");
+    if (error || !profile) return setSubmitError(safeErrorMessage("Loading requester profile", error));
     if (profile.role !== "Requester") return setSubmitError("Only Requester accounts can create support tickets.");
     const { data, error: insertError } = await supabase.from("alias_tickets").insert({ title: form.title.trim(), category: form.category, priority: form.priority, description: form.description.trim(), requester_id: profile.auth_user_id }).select("ticket_id").single();
-    if (insertError) return setSubmitError(insertError.message);
+    if (insertError) return setSubmitError(safeErrorMessage("Creating ticket", insertError));
     navigate(`/tickets/${data.ticket_id}`);
   };
   return <main className="app-page narrow"><header className="app-header"><Link className="app-brand" to="/">Alias</Link><Link to="/tickets">Back to tickets</Link></header><section className="form-card"><p className="eyebrow">REQUEST SUPPORT</p><h1>Create a ticket</h1><p>Give the support team enough detail to start helping right away.</p><form onSubmit={submit} noValidate>

@@ -14,6 +14,7 @@ vi.mock("../utils/ticketValidation.js", () => ({
   PRIORITIES: ["Low", "Medium", "High", "Critical"],
   validateTicket: (ticket) => ticket.description.length < 20 ? { description: "Description must be between 20 and 2,000 characters." } : {},
 }));
+vi.mock("../utils/errorHandling.js", () => ({ safeErrorMessage: () => "Something went wrong. Please try again." }));
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 

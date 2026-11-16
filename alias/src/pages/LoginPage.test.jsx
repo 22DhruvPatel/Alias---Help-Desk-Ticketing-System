@@ -19,6 +19,7 @@ vi.mock("../lib/roles", () => ({
         error: null,
     }),
 }));
+vi.mock("../utils/errorHandling.js", () => ({ safeErrorMessage: () => "Something went wrong. Please try again." }));
 
 vi.mock("../lib/supabaseclient", () => ({
     supabase: {
