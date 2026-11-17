@@ -6,50 +6,12 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
-    {
-      "name": "1 Requester sign in",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{requesterEmail}}\",\n  \"password\": \"{{requesterPassword}}\"\n}" },
-        "url": "{{supabaseUrl}}/auth/v1/token?grant_type=password"
-      },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Requester authentication succeeds', () => pm.response.to.have.status(200));", "const body = pm.response.json();", "pm.environment.set('requesterToken', body.access_token);", "pm.environment.set('requesterAuthId', body.user.id);"] } }]
-    },
-    {
-      "name": "2 Create requester ticket",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Authorization", "value": "Bearer {{requesterToken}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Prefer", "value": "return=representation" }],
-        "body": { "mode": "raw", "raw": "{\n  \"requester_id\": \"{{requesterAuthId}}\",\n  \"title\": \"Postman test ticket\",\n  \"category\": \"Software\",\n  \"priority\": \"Medium\",\n  \"description\": \"This ticket is created by the Postman automated API test collection.\"\n}" },
-        "url": "{{supabaseUrl}}/rest/v1/alias_tickets"
-      },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Ticket is created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));", "const body = pm.response.json();", "pm.environment.set('ticketId', body[0].ticket_id);"] } }]
-    },
-    {
-      "name": "3 Requester retrieves own tickets",
-      "request": { "method": "GET", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Authorization", "value": "Bearer {{requesterToken}}" }], "url": "{{supabaseUrl}}/rest/v1/alias_tickets?select=*&requester_id=eq.{{requesterAuthId}}" },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Requester ticket list succeeds', () => pm.response.to.have.status(200));", "pm.test('Created ticket is returned', () => pm.expect(pm.response.json().some(t => String(t.ticket_id) === pm.environment.get('ticketId'))).to.be.true);"] } }]
-    },
-    {
-      "name": "4 Agent sign in",
-      "request": { "method": "POST", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{agentEmail}}\",\n  \"password\": \"{{agentPassword}}\"\n}" }, "url": "{{supabaseUrl}}/auth/v1/token?grant_type=password" },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Agent authentication succeeds', () => pm.response.to.have.status(200));", "const body = pm.response.json();", "pm.environment.set('agentToken', body.access_token);", "pm.environment.set('agentAuthId', body.user.id);"] } }]
-    },
-    {
-      "name": "5 Agent retrieves support queue",
-      "request": { "method": "GET", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Authorization", "value": "Bearer {{agentToken}}" }], "url": "{{supabaseUrl}}/rest/v1/alias_tickets?select=*" },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Agent queue succeeds', () => pm.response.to.have.status(200));"] } }]
-    },
-    {
-      "name": "6 Agent claims ticket and sets in progress",
-      "request": { "method": "PATCH", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Prefer", "value": "return=representation" }], "body": { "mode": "raw", "raw": "{ \"assigned_agent_id\": \"{{agentAuthId}}\", \"status\": \"In Progress\" }" }, "url": "{{supabaseUrl}}/rest/v1/alias_tickets?ticket_id=eq.{{ticketId}}" },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Agent claim succeeds', () => pm.response.to.have.status(200));", "pm.test('Ticket is in progress', () => pm.expect(pm.response.json()[0].status).to.eql('In Progress'));"] } }]
-    },
-    {
-      "name": "7 Agent adds ticket comment",
-      "request": { "method": "POST", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"ticket_id\": {{ticketId}}, \"author_id\": \"{{agentAuthId}}\", \"comment_text\": \"Postman test comment from the assigned support agent.\" }" }, "url": "{{supabaseUrl}}/rest/v1/alias_ticket_comments" },
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Comment is created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"] } }]
-    }
+    { "name": "1 Requester sign in", "request": { "method": "POST", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{requesterEmail}}\",\n  \"password\": \"{{requesterPassword}}\"\n}" }, "url": "{{supabaseUrl}}/auth/v1/token?grant_type=password" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Requester authentication succeeds', () => pm.response.to.have.status(200));", "const body = pm.response.json();", "pm.environment.set('requesterToken', body.access_token);", "pm.environment.set('requesterAuthId', body.user.id);"] } }] },
+    { "name": "2 Create requester ticket", "request": { "method": "POST", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Authorization", "value": "Bearer {{requesterToken}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Prefer", "value": "return=representation" }], "body": { "mode": "raw", "raw": "{\n  \"requester_id\": \"{{requesterAuthId}}\",\n  \"title\": \"Postman test ticket\",\n  \"category\": \"Software\",\n  \"priority\": \"Medium\",\n  \"description\": \"This ticket is created by the Postman automated API test collection.\"\n}" }, "url": "{{supabaseUrl}}/rest/v1/alias_tickets" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Ticket is created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));", "const body = pm.response.json();", "pm.environment.set('ticketId', body[0].ticket_id);"] } }] },
+    { "name": "3 Requester retrieves own tickets", "request": { "method": "GET", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Authorization", "value": "Bearer {{requesterToken}}" }], "url": "{{supabaseUrl}}/rest/v1/alias_tickets?select=*&requester_id=eq.{{requesterAuthId}}" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Requester ticket list succeeds', () => pm.response.to.have.status(200));", "pm.test('Created ticket is returned', () => pm.expect(pm.response.json().some(t => String(t.ticket_id) === pm.environment.get('ticketId'))).to.be.true);"] } }] },
+    { "name": "4 Agent sign in", "request": { "method": "POST", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{agentEmail}}\",\n  \"password\": \"{{agentPassword}}\"\n}" }, "url": "{{supabaseUrl}}/auth/v1/token?grant_type=password" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Agent authentication succeeds', () => pm.response.to.have.status(200));", "const body = pm.response.json();", "pm.environment.set('agentToken', body.access_token);", "pm.environment.set('agentAuthId', body.user.id);"] } }] },
+    { "name": "5 Agent retrieves support queue", "request": { "method": "GET", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Authorization", "value": "Bearer {{agentToken}}" }], "url": "{{supabaseUrl}}/rest/v1/alias_tickets?select=*" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Agent queue succeeds', () => pm.response.to.have.status(200));"] } }] },
+    { "name": "6 Agent claims ticket and sets in progress", "request": { "method": "PATCH", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Prefer", "value": "return=representation" }], "body": { "mode": "raw", "raw": "{ \"assigned_agent_id\": \"{{agentAuthId}}\", \"status\": \"In Progress\" }" }, "url": "{{supabaseUrl}}/rest/v1/alias_tickets?ticket_id=eq.{{ticketId}}" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Agent claim succeeds', () => pm.response.to.have.status(200));", "pm.test('Ticket is in progress', () => pm.expect(pm.response.json()[0].status).to.eql('In Progress'));" ] } }] },
+    { "name": "7 Agent adds ticket comment", "request": { "method": "POST", "header": [{ "key": "apikey", "value": "{{anonKey}}" }, { "key": "Authorization", "value": "Bearer {{agentToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"ticket_id\": {{ticketId}}, \"author_id\": \"{{agentAuthId}}\", \"comment_text\": \"Postman test comment from the assigned support agent.\" }" }, "url": "{{supabaseUrl}}/rest/v1/alias_ticket_comments" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Comment is created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"] } }] }
   ]
 }
