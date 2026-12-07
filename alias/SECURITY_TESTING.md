@@ -1,6 +1,6 @@
 # Security Hardening Evidence
 
-Week 10 implementation addresses the milestone security requirements as follows.
+Week 10 security requirements as follows.
 
 | Requirement | Implementation | Verification |
 |---|---|---|
